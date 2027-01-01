@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../lib/before_launch/command"
+
+exit BeforeLaunch::Command.new.run(ARGV)
