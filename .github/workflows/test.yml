@@ -1,0 +1,36 @@
+name: test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        ruby: ["3.0", "3.2", "3.4"]
+        include:
+          - { os: windows-latest, ruby: "3.4" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: "${{ matrix.ruby }}", bundler-cache: true }
+      - run: bundle exec rake test
+      - run: gem build --strict before-launch.gemspec
+      - name: the gem itself, and a new Jekyll site
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          gem install ./before-launch-*.gem
+          before-launch test/site | tail -3
+          bundle exec jekyll new /tmp/blog --skip-bundle
+          cd /tmp/blog
+          export BUNDLE_GEMFILE=/tmp/blog/Gemfile
+          echo "gem 'before-launch', path: '$GITHUB_WORKSPACE', group: :jekyll_plugins" >> Gemfile
+          echo 'baseurl: /blog' > extra.yml
+          bundle install --quiet
+          JEKYLL_ENV=production bundle exec jekyll build --config _config.yml,extra.yml
+          bundle exec jekyll before-launch --config _config.yml,extra.yml && echo "nothing to mend" || echo "ended with $?"
