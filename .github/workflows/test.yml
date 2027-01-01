@@ -30,6 +30,7 @@ jobs:
           cd /tmp/blog
           export BUNDLE_GEMFILE=/tmp/blog/Gemfile
           echo "gem 'before-launch', path: '$GITHUB_WORKSPACE', group: :jekyll_plugins" >> Gemfile
+          echo "gem 'bigdecimal'" >> Gemfile
           echo 'baseurl: /blog' > extra.yml
           bundle install --quiet
           JEKYLL_ENV=production bundle exec jekyll build --config _config.yml,extra.yml
